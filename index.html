@@ -21,13 +21,12 @@
         }
 
         video {
-            image-rendering: auto;
+            image-rendering: auto !important;
         }
     </style>
 
     <script>
-        // Configurar la cámara antes de iniciar AR.js
-        const originalGetUserMedia =
+        const getUserMediaOriginal =
             navigator.mediaDevices.getUserMedia.bind(
                 navigator.mediaDevices
             );
@@ -37,42 +36,43 @@
 
                 if (constraints.video) {
                     constraints.video = {
-                        ...(typeof constraints.video === "object"
-                            ? constraints.video : {}),
-                        facingMode: { ideal: "environment" },
-                        width: { ideal: 1920 },
-                        height: { ideal: 1080 }
+                        facingMode: {
+                            ideal: "environment"
+                        },
+                        width: {
+                            ideal: 1920
+                        },
+                        height: {
+                            ideal: 1080
+                        },
+                        frameRate: {
+                            ideal: 30
+                        }
                     };
                 }
 
                 const stream =
-                    await originalGetUserMedia(constraints);
+                    await getUserMediaOriginal(constraints);
 
                 const track = stream.getVideoTracks()[0];
 
                 if (track) {
                     try {
-                        const capabilities =
-                            track.getCapabilities();
+                        const caps = track.getCapabilities();
 
-                        if (capabilities.focusMode?.includes(
-                            "continuous"
-                        )) {
+                        if (caps.focusMode?.includes("continuous")) {
                             await track.applyConstraints({
-                                advanced: [
-                                    { focusMode: "continuous" }
-                                ]
+                                advanced: [{
+                                    focusMode: "continuous"
+                                }]
                             });
                         }
 
-                    } catch (error) {
-                        console.log("Enfoque no disponible", error);
-                    }
+                        console.log(track.getSettings());
 
-                    console.log(
-                        "Configuración real de cámara:",
-                        track.getSettings()
-                    );
+                    } catch (error) {
+                        console.log(error);
+                    }
                 }
 
                 return stream;
@@ -86,6 +86,11 @@
     <a-scene
         embedded
         vr-mode-ui="enabled: false"
+        renderer="
+            antialias: true;
+            precision: high;
+            logarithmicDepthBuffer: true;
+        "
         arjs="
             sourceType: webcam;
             debugUIEnabled: false;
@@ -97,11 +102,17 @@
             canvasHeight: 720;
         ">
 
-        <a-marker preset="hiro">
+        <a-marker
+            preset="hiro"
+            smooth="true"
+            smoothCount="5"
+            smoothTolerance="0.01"
+            smoothThreshold="2">
 
             <a-box
-                position="0 0.5 0"
+                position="0 0.35 0"
                 rotation="0 45 0"
+                scale="0.7 0.7 0.7"
                 color="#4CAF50">
             </a-box>
 
