@@ -10,10 +10,13 @@
 
     <a-scene embedded arjs="sourceType: webcam; debugUIEnabled: false;">
 
+        <!-- Cargar los dos modelos -->
         <a-assets>
             <a-asset-item id="miModelo" src="modelo.glb"></a-asset-item>
+            <a-asset-item id="miMascara" src="mascara.glb"></a-asset-item>
         </a-assets>
 
+        <!-- Primer marcador: Hiro -->
         <a-marker preset="hiro">
 
             <!-- Modelo de Sans -->
@@ -24,9 +27,29 @@
                 position="0 0 0">
             </a-entity>
 
-            <!-- Texto flotante -->
             <a-text
                 value="¡Mi primera AR!"
+                align="center"
+                color="#FFFFFF"
+                position="0 1.5 0"
+                scale="2 2 2">
+            </a-text>
+
+        </a-marker>
+
+        <!-- Segundo marcador: Kanji -->
+        <a-marker preset="kanji">
+
+            <!-- Modelo de la mascara -->
+            <a-entity
+                gltf-model="#miMascara"
+                scale="0.5 0.5 0.5"
+                rotation="0 0 0"
+                position="0 0 0">
+            </a-entity>
+
+            <a-text
+                value="Segundo marcador"
                 align="center"
                 color="#FFFFFF"
                 position="0 1.5 0"
